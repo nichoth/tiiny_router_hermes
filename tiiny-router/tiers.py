@@ -21,8 +21,12 @@ rather than letting a stale number look authoritative.
 
 from __future__ import annotations
 
+import os
+
 #: The device's OpenAI-compatible endpoint. Local, on the LAN.
-TIINY_BASE_URL = "http://openai.api.tiiny/v1"
+#: Overridable via TIINY_BASE_URL for setups where the desktop-app forwarder
+#: alias does not resolve (e.g. a Hermes LXC reaching the box by its own IP).
+TIINY_BASE_URL = os.environ.get("TIINY_BASE_URL", "http://openai.api.tiiny/v1")
 
 #: The device's management host. Serves the Model Store catalogue.
 TIINY_HOST = "http://tiinyhost.local"
@@ -40,23 +44,30 @@ TIINY_PROVIDER = "custom:tiiny"
 #: A tier can list more than one candidate. The first is the default; the rest
 #: are the fallbacks in the order the device's own descriptions support.
 TIER_CHOICES: dict[str, tuple[tuple[str, int, int], ...]] = {
+    # Re-mapped 2026-12-20 against a live device catalogue (127 models).
+    # When the Model Store changes, re-verify with:
+    #   python3 scripts/tiiny_ctl.py catalog --refresh
+    # A model that is NOT downloaded cannot be loaded — the plan falls back
+    # to a candidate that is, and says so.
     "research": (
-        ("InternScience/Sage-A1.5-Turbo", 48, 262144),
         ("endless-frontier/BigBang-v1-Turbo", 54, 131072),
+        ("InternScience/Sage-A1.5-Turbo", 48, 262144),
     ),
     "index": (
         ("openai/gpt-oss-20b", 27, 131072),
     ),
     "code": (
         ("Qwen/Qwen3.6-35B-A3B", 47, 262144),
+        ("huihui-ai/Huihui-Ornith-1.5-35B-A3B-abliterated-Turbo", 48, 262144),
         ("ornith-ai/Ornith-1.5-35B-A3B-Turbo", 54, 262144),
         ("Qwen/Qwen3-Coder-30B-A3B-Instruct-Turbo", 55, 65536),
-        ("Qwen/Qwen3-Coder-Next", 94, 131072),
     ),
     "browser": (
+        ("Qwen/Qwen3.6-35B-A3B", 47, 262144),
         ("Qwen/Qwen3.8-27B", 52, 262144),
     ),
     "draft": (
+        ("openai/gpt-oss-20b", 27, 131072),
         ("Qwen/Qwen3.5-9B", 29, 131072),
     ),
     "general": (
